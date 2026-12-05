@@ -1,5 +1,5 @@
 // Fair Orbit Payment Gateway Controller
-// Handles Card, UPI, Net Banking, Wallet payments and promo discounts
+// Handles Card, UPI, Net Banking, Wallet payments, live card preview, and promo discounts
 
 import { initCurrencyRates, formatCurrency } from './currency-service.js';
 
@@ -23,7 +23,29 @@ document.addEventListener('DOMContentLoaded', async () => {
   setupWalletHelpers();
   setupPromoCode();
   setupFormSubmit();
+  startPriceHoldTimer();
 });
+
+function startPriceHoldTimer() {
+  const timerEl = document.getElementById('price-hold-timer');
+  if (!timerEl) return;
+
+  let remainingSeconds = 15 * 60 - 1;
+  setInterval(() => {
+    if (remainingSeconds <= 0) return;
+    remainingSeconds -= 1;
+    const mins = String(Math.floor(remainingSeconds / 60)).padStart(2, '0');
+    const secs = String(remainingSeconds % 60).padStart(2, '0');
+    timerEl.textContent = `${mins}:${secs}`;
+  }, 1000);
+}
+
+function getInitials(name = '') {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return 'FO';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+}
 
 function loadPendingCheckout() {
   const layoutGrid = document.getElementById('payment-layout-grid');
@@ -50,34 +72,37 @@ function loadPendingCheckout() {
     return;
   }
 
-  // Update progress labels per booking type
   const step1 = document.getElementById('step-label-1');
   const step2 = document.getElementById('step-label-2');
   const typePill = document.getElementById('summary-type-pill');
 
   if (pendingCheckout.type === 'flight') {
-    if (step1) step1.textContent = '1. Deals';
-    if (step2) step2.textContent = '2. Passenger Details';
+    if (step1) step1.textContent = 'Deals';
+    if (step2) step2.textContent = 'Passenger Details';
     if (typePill) typePill.textContent = 'FLIGHT BOOKING';
   } else if (pendingCheckout.type === 'hotel') {
-    if (step1) step1.textContent = '1. Room & Rate';
-    if (step2) step2.textContent = '2. Guest Information';
+    if (step1) step1.textContent = 'Room & Rate';
+    if (step2) step2.textContent = 'Guest Information';
     if (typePill) typePill.textContent = 'HOTEL RESERVATION';
   } else if (pendingCheckout.type === 'car') {
-    if (step1) step1.textContent = '1. Protection & Extras';
-    if (step2) step2.textContent = '2. Driver Details';
+    if (step1) step1.textContent = 'Protection & Extras';
+    if (step2) step2.textContent = 'Driver Details';
     if (typePill) typePill.textContent = 'CAR HIRE RESERVATION';
   }
 
+  const customerName = pendingCheckout.customer?.name || 'Traveller';
   document.getElementById('summary-title').textContent = pendingCheckout.title || 'Travel Booking';
   document.getElementById('summary-subtitle').textContent = pendingCheckout.subtitle || '';
-  document.getElementById('summary-customer-name').textContent = pendingCheckout.customer?.name || 'Traveller';
+  document.getElementById('summary-customer-name').textContent = customerName;
   document.getElementById('summary-customer-contact').textContent = pendingCheckout.customer?.email || '';
 
-  // Pre-fill cardholder name with customer name
+  const avatarEl = document.getElementById('summary-customer-avatar');
+  if (avatarEl) avatarEl.textContent = getInitials(customerName);
+
   const holderInput = document.getElementById('card-holder');
   if (holderInput && !holderInput.value && pendingCheckout.customer?.name) {
     holderInput.value = pendingCheckout.customer.name;
+    syncVirtualCardPreview();
   }
 
   renderOrderSummary();
@@ -112,7 +137,7 @@ function renderOrderSummary() {
     .map(item => `
       <div class="summary-line">
         <span>${item.label}</span>
-        <span>${formatCurrency(item.amountINR, currency)}</span>
+        <span>${Number(item.amountINR) === 0 ? '<span class="summary-free-tag">FREE</span>' : formatCurrency(item.amountINR, currency)}</span>
       </div>
     `).join('');
 
@@ -136,7 +161,13 @@ function renderOrderSummary() {
   }
 
   if (payBtn) {
-    payBtn.innerHTML = `<span>🔒 Pay ${formatCurrency(finalINR, currency)} Securely ➔</span>`;
+    payBtn.innerHTML = `
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+        <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+        <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+      </svg>
+      <span>Pay ${formatCurrency(finalINR, currency)} Securely ➔</span>
+    `;
   }
 }
 
@@ -170,11 +201,36 @@ function detectCardNetwork(digits) {
   return '';
 }
 
+function syncVirtualCardPreview() {
+  const numDigits = (document.getElementById('card-number')?.value || '').replace(/\D/g, '');
+  const expiry = (document.getElementById('card-expiry')?.value || '').trim();
+  const holder = (document.getElementById('card-holder')?.value || '').trim();
+
+  const vcNum = document.getElementById('vc-number');
+  const vcHolder = document.getElementById('vc-holder');
+  const vcExpiry = document.getElementById('vc-expiry');
+  const vcNetwork = document.getElementById('vc-network');
+
+  if (vcNum) {
+    if (!numDigits) {
+      vcNum.textContent = '•••• •••• •••• ••••';
+    } else {
+      const padded = numDigits.padEnd(16, '•');
+      vcNum.textContent = padded.replace(/(.{4})/g, '$1 ').trim();
+    }
+  }
+  if (vcHolder) vcHolder.textContent = holder ? holder.toUpperCase() : 'YOUR NAME';
+  if (vcExpiry) vcExpiry.textContent = expiry || 'MM/YY';
+  if (vcNetwork) vcNetwork.textContent = detectCardNetwork(numDigits) || 'CARD';
+}
+
 function setupCardHelpers() {
   const numInput = document.getElementById('card-number');
   const expInput = document.getElementById('card-expiry');
   const cvvInput = document.getElementById('card-cvv');
+  const holderInput = document.getElementById('card-holder');
   const badge = document.getElementById('card-network-badge');
+  const cardPreview = document.getElementById('virtual-card-preview');
 
   numInput?.addEventListener('input', (e) => {
     const digits = e.target.value.replace(/\D/g, '').slice(0, 16);
@@ -193,16 +249,42 @@ function setupCardHelpers() {
     document.querySelectorAll('.card-network-pill').forEach(pill => {
       pill.classList.toggle('detected', pill.getAttribute('data-network') === network);
     });
+    syncVirtualCardPreview();
   });
 
   expInput?.addEventListener('input', (e) => {
     const digits = e.target.value.replace(/\D/g, '').slice(0, 4);
     e.target.value = digits.length > 2 ? `${digits.slice(0, 2)}/${digits.slice(2)}` : digits;
+    syncVirtualCardPreview();
   });
 
   cvvInput?.addEventListener('input', (e) => {
     e.target.value = e.target.value.replace(/\D/g, '').slice(0, 4);
   });
+
+  cvvInput?.addEventListener('focus', () => cardPreview?.classList.add('cvv-focus'));
+  cvvInput?.addEventListener('blur', () => cardPreview?.classList.remove('cvv-focus'));
+
+  holderInput?.addEventListener('input', syncVirtualCardPreview);
+
+  document.getElementById('btn-fill-demo-card')?.addEventListener('click', () => {
+    if (numInput) {
+      numInput.value = '4532 8910 2345 6789';
+      numInput.dispatchEvent(new Event('input'));
+    }
+    if (expInput) {
+      expInput.value = '08/29';
+      expInput.dispatchEvent(new Event('input'));
+    }
+    if (cvvInput) cvvInput.value = '428';
+    if (holderInput && !holderInput.value) {
+      holderInput.value = pendingCheckout?.customer?.name || 'Himan Verma';
+      syncVirtualCardPreview();
+    }
+    hideError();
+  });
+
+  syncVirtualCardPreview();
 }
 
 function setupUpiHelpers() {
@@ -252,38 +334,52 @@ function setupWalletHelpers() {
   });
 }
 
+function applyPromo(codeRaw) {
+  const input = document.getElementById('promo-code-input');
+  const msg = document.getElementById('promo-status-msg');
+  const code = (codeRaw || '').trim().toUpperCase();
+  if (input && codeRaw !== undefined) input.value = code;
+
+  if (!code) {
+    appliedPromo = null;
+    if (msg) {
+      msg.textContent = 'Enter a promo code to apply a discount.';
+      msg.style.color = '#c62828';
+    }
+    renderOrderSummary();
+    return;
+  }
+
+  if (code === 'FAIRORBIT10' || code === 'ORBIT500') {
+    appliedPromo = { code };
+    if (msg) {
+      msg.textContent = `✓ Promo code ${code} applied! Savings updated in your summary.`;
+      msg.style.color = 'var(--sk-green-eco)';
+    }
+    renderOrderSummary();
+  } else {
+    appliedPromo = null;
+    if (msg) {
+      msg.textContent = 'Invalid promo code. Try FAIRORBIT10 or ORBIT500.';
+      msg.style.color = '#c62828';
+    }
+    renderOrderSummary();
+  }
+}
+
 function setupPromoCode() {
   const applyBtn = document.getElementById('btn-apply-promo');
   const input = document.getElementById('promo-code-input');
-  const msg = document.getElementById('promo-status-msg');
 
   applyBtn?.addEventListener('click', () => {
-    const code = (input?.value || '').trim().toUpperCase();
-    if (!code) {
-      appliedPromo = null;
-      if (msg) {
-        msg.textContent = 'Enter a promo code to apply a discount.';
-        msg.style.color = '#c62828';
-      }
-      renderOrderSummary();
-      return;
-    }
+    applyPromo(input?.value || '');
+  });
 
-    if (code === 'FAIRORBIT10' || code === 'ORBIT500') {
-      appliedPromo = { code };
-      if (msg) {
-        msg.textContent = `✓ Promo code ${code} applied!`;
-        msg.style.color = 'var(--sk-green-eco)';
-      }
-      renderOrderSummary();
-    } else {
-      appliedPromo = null;
-      if (msg) {
-        msg.textContent = 'Invalid promo code. Try FAIRORBIT10 or ORBIT500.';
-        msg.style.color = '#c62828';
-      }
-      renderOrderSummary();
-    }
+  document.querySelectorAll('.promo-chip-btn').forEach(chip => {
+    chip.addEventListener('click', () => {
+      const code = chip.getAttribute('data-promo') || '';
+      applyPromo(code);
+    });
   });
 }
 

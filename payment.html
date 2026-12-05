@@ -35,20 +35,41 @@
       </a>
 
       <div class="payment-header-right">
-        <span class="ssl-trust-badge">🔒 256-Bit TLS Encrypted Checkout</span>
+        <span class="price-hold-pill" title="Your quoted fare is locked for this session">
+          ⏱ Fare held: <strong id="price-hold-timer">14:59</strong>
+        </span>
+        <span class="ssl-trust-badge">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+          </svg>
+          256-Bit TLS Encrypted
+        </span>
         <a href="index.html" class="btn-back-home">← Cancel &amp; Return</a>
       </div>
     </div>
   </header>
 
   <main class="payment-main-container" id="payment-main-container">
-    <!-- Progress Bar -->
+    <!-- Connected Numbered Progress Bar -->
     <div class="payment-progress-card" id="payment-progress-card">
-      <div class="booking-progress-bar">
-        <div class="step completed" id="step-label-1">1. Selection</div>
-        <div class="step completed" id="step-label-2">2. Traveller Details</div>
-        <div class="step active">3. Payment</div>
-        <div class="step">4. Confirmation</div>
+      <div class="checkout-stepper">
+        <div class="stepper-item completed">
+          <span class="stepper-circle">✓</span>
+          <span class="stepper-text" id="step-label-1">Selection</span>
+        </div>
+        <div class="stepper-item completed">
+          <span class="stepper-circle">✓</span>
+          <span class="stepper-text" id="step-label-2">Traveller Details</span>
+        </div>
+        <div class="stepper-item active">
+          <span class="stepper-circle">3</span>
+          <span class="stepper-text">Payment</span>
+        </div>
+        <div class="stepper-item">
+          <span class="stepper-circle">4</span>
+          <span class="stepper-text">Confirmation</span>
+        </div>
       </div>
     </div>
 
@@ -69,27 +90,63 @@
             <h1>Choose Payment Method</h1>
             <p>Instant confirmation · Zero hidden gateway surcharge</p>
           </div>
-          <span class="badge badge-eco">PCI-DSS Verified</span>
+          <span class="pci-pill">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z" />
+            </svg>
+            PCI-DSS Verified
+          </span>
         </div>
 
         <div class="panel-body">
           <!-- Method Tabs -->
           <div class="payment-methods-tabs" role="tablist">
             <button type="button" class="pm-tab-btn active" data-method="card" role="tab" aria-selected="true">
-              <span class="pm-icon">💳</span>
-              <span>Card</span>
+              <div class="pm-tab-top">
+                <svg class="pm-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="1" y="4" width="22" height="16" rx="2" ry="2" />
+                  <line x1="1" y1="10" x2="23" y2="10" />
+                </svg>
+                <span class="pm-active-dot"></span>
+              </div>
+              <span class="pm-tab-title">Card</span>
+              <span class="pm-tab-sub">Credit / Debit</span>
             </button>
+
             <button type="button" class="pm-tab-btn" data-method="upi" role="tab" aria-selected="false">
-              <span class="pm-icon">📱</span>
-              <span>UPI / QR</span>
+              <div class="pm-tab-top">
+                <svg class="pm-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="5" y="2" width="14" height="20" rx="2" ry="2" />
+                  <line x1="12" y1="18" x2="12.01" y2="18" />
+                </svg>
+                <span class="pm-active-dot"></span>
+              </div>
+              <span class="pm-tab-title">UPI / QR</span>
+              <span class="pm-tab-sub">GPay, PhonePe</span>
             </button>
+
             <button type="button" class="pm-tab-btn" data-method="netbanking" role="tab" aria-selected="false">
-              <span class="pm-icon">🏦</span>
-              <span>Net Banking</span>
+              <div class="pm-tab-top">
+                <svg class="pm-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M3 21h18M3 10h18M5 6l7-3 7 3M4 10v11M8 10v11M12 10v11M16 10v11M20 10v11" />
+                </svg>
+                <span class="pm-active-dot"></span>
+              </div>
+              <span class="pm-tab-title">Net Banking</span>
+              <span class="pm-tab-sub">All Major Banks</span>
             </button>
+
             <button type="button" class="pm-tab-btn" data-method="wallet" role="tab" aria-selected="false">
-              <span class="pm-icon">👛</span>
-              <span>Wallets</span>
+              <div class="pm-tab-top">
+                <svg class="pm-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21 12V7H5a2 2 0 0 1 0-4h14v4" />
+                  <path d="M3 5v14a2 2 0 0 0 2 2h16v-5" />
+                  <path d="M18 12a2 2 0 0 0 0 4h4v-4Z" />
+                </svg>
+                <span class="pm-active-dot"></span>
+              </div>
+              <span class="pm-tab-title">Wallets</span>
+              <span class="pm-tab-sub">Paytm, Amazon</span>
             </button>
           </div>
 
@@ -98,13 +155,47 @@
           <form id="payment-gateway-form" novalidate>
             <!-- 1. CREDIT / DEBIT CARD -->
             <div class="pm-panel active" id="panel-card">
-              <div class="card-brands-row">
-                <span class="card-brands-label">Accepted Cards</span>
-                <div class="card-brands-pills">
-                  <span class="card-network-pill" data-network="VISA">VISA</span>
-                  <span class="card-network-pill" data-network="MASTERCARD">Mastercard</span>
-                  <span class="card-network-pill" data-network="RUPAY">RuPay</span>
-                  <span class="card-network-pill" data-network="AMEX">Amex</span>
+              <!-- Live Interactive Card Preview -->
+              <div class="virtual-card-stage">
+                <div class="virtual-card" id="virtual-card-preview">
+                  <div class="vc-top-row">
+                    <div class="vc-chip-group">
+                      <svg width="34" height="24" viewBox="0 0 36 26" fill="none">
+                        <rect width="36" height="26" rx="4" fill="#F4D06F" />
+                        <path d="M0 9h12M24 9h12M0 17h12M24 17h12M12 0v26M24 0v26" stroke="#B68B2D" stroke-width="1.2" />
+                      </svg>
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="2">
+                        <path d="M8.5 16.5a6 6 0 0 1 0-9M12 19a9.5 9.5 0 0 1 0-14M15.5 21.5a13 13 0 0 1 0-19" />
+                      </svg>
+                    </div>
+                    <span class="vc-network-label" id="vc-network">VISA</span>
+                  </div>
+
+                  <div class="vc-number" id="vc-number">•••• •••• •••• ••••</div>
+
+                  <div class="vc-bottom-row">
+                    <div>
+                      <span class="vc-meta-label">Cardholder</span>
+                      <span class="vc-meta-val" id="vc-holder">YOUR NAME</span>
+                    </div>
+                    <div style="text-align: right;">
+                      <span class="vc-meta-label">Expires</span>
+                      <span class="vc-meta-val" id="vc-expiry">MM/YY</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="vc-side-info">
+                  <div class="vc-side-title">Accepted Card Networks</div>
+                  <div class="card-brands-pills">
+                    <span class="card-network-pill" data-network="VISA">VISA</span>
+                    <span class="card-network-pill" data-network="MASTERCARD">Mastercard</span>
+                    <span class="card-network-pill" data-network="RUPAY">RuPay</span>
+                    <span class="card-network-pill" data-network="AMEX">Amex</span>
+                  </div>
+                  <button type="button" class="btn-fill-demo" id="btn-fill-demo-card">
+                    ✨ Fill Test Visa Card
+                  </button>
                 </div>
               </div>
 
@@ -232,17 +323,21 @@
             <div class="promo-code-box">
               <label class="auth-form-label" for="promo-code-input">Have a Fair Orbit Promo Code?</label>
               <div class="promo-input-row">
-                <input type="text" id="promo-code-input" class="sk-input" placeholder="Enter code (e.g. FAIRORBIT10)" />
+                <input type="text" id="promo-code-input" class="sk-input" placeholder="Enter promo code" />
                 <button type="button" class="btn btn-secondary" id="btn-apply-promo">Apply</button>
               </div>
-              <div class="promo-hint">Try <code>FAIRORBIT10</code> (10% off) or <code>ORBIT500</code> (₹500 off)</div>
+              <div class="promo-quick-chips">
+                <span class="promo-quick-label">Available offers:</span>
+                <button type="button" class="promo-chip-btn" data-promo="FAIRORBIT10">FAIRORBIT10 · 10% OFF</button>
+                <button type="button" class="promo-chip-btn" data-promo="ORBIT500">ORBIT500 · ₹500 OFF</button>
+              </div>
               <div class="promo-status-msg" id="promo-status-msg"></div>
             </div>
 
             <!-- Pay CTA -->
             <div class="pay-submit-wrap">
               <button type="submit" class="btn-pay-now" id="btn-pay-now">
-                <span>🔒 Pay Securely</span>
+                <span>Pay Securely ➔</span>
               </button>
               <div class="security-guarantees-strip">
                 <span>✓ 100% Buyer Protection</span>
@@ -254,22 +349,51 @@
         </div>
       </section>
 
-      <!-- Right Column: Sticky Order Summary -->
-      <aside class="summary-card-panel" id="order-summary-panel">
-        <div class="summary-item-banner">
-          <span class="summary-type-pill" id="summary-type-pill">FLIGHT BOOKING</span>
-          <h3 id="summary-title">Loading booking...</h3>
-          <p id="summary-subtitle"></p>
+      <!-- Right Column: Sticky Order Summary + Trust Card -->
+      <aside class="payment-right-col">
+        <div class="summary-card-panel" id="order-summary-panel">
+          <div class="summary-item-banner">
+            <span class="summary-type-pill" id="summary-type-pill">FLIGHT BOOKING</span>
+            <h3 id="summary-title">Loading booking...</h3>
+            <p id="summary-subtitle"></p>
+          </div>
+
+          <div class="summary-customer-box">
+            <div class="customer-avatar-badge" id="summary-customer-avatar">FO</div>
+            <div>
+              <div class="sc-label">Booked For</div>
+              <div class="summary-customer-name" id="summary-customer-name">-</div>
+              <div class="summary-customer-contact" id="summary-customer-contact">-</div>
+            </div>
+          </div>
+
+          <div class="summary-breakdown" id="summary-breakdown">
+            <!-- Populated by JS -->
+          </div>
         </div>
 
-        <div class="summary-customer-box">
-          <div class="sc-label">Booked For</div>
-          <div><strong id="summary-customer-name">-</strong></div>
-          <div style="color: var(--sk-text-secondary);" id="summary-customer-contact">-</div>
-        </div>
-
-        <div class="summary-breakdown" id="summary-breakdown">
-          <!-- Populated by JS -->
+        <div class="trust-assurance-card">
+          <div class="trust-assurance-row">
+            <span class="trust-assurance-icon">✓</span>
+            <div>
+              <strong>Price Match Guarantee</strong>
+              <span>Taxes and carrier fees included — zero hidden charges at checkout.</span>
+            </div>
+          </div>
+          <div class="trust-assurance-row">
+            <span class="trust-assurance-icon">⚡</span>
+            <div>
+              <strong>Instant Voucher &amp; PNR</strong>
+              <span>Your ticket or confirmation voucher is generated immediately after payment.</span>
+            </div>
+          </div>
+          <div class="trust-assurance-row">
+            <span class="trust-assurance-icon">🛡️</span>
+            <div>
+              <strong>24/7 Fair Orbit Support</strong>
+              <span>Dedicated concierge help for itinerary changes and refunds.</span>
+            </div>
+          </div>
         </div>
       </aside>
     </div>
