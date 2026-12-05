@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en-GB" dir="ltr">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Secure Payment Gateway | Fair Orbit</title>
+  <meta name="description"
+    content="Complete your Fair Orbit flight, hotel, or car hire booking securely via Card, UPI, Net Banking, or Digital Wallet." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@500;600;700;800&display=swap"
+    rel="stylesheet" />
+
+  <link rel="stylesheet" href="styles/main.css" />
+  <link rel="stylesheet" href="styles/navbar.css" />
+  <link rel="stylesheet" href="styles/modal.css" />
+  <link rel="stylesheet" href="styles/payment.css" />
+</head>
+
+<body class="payment-page-body">
+
+  <!-- Secure Checkout Header -->
+  <header class="payment-header">
+    <div class="payment-header-inner">
+      <a href="index.html" class="brand-logo-link" aria-label="Fair Orbit Homepage">
+        <svg class="brand-icon-svg" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="16" cy="16" r="14" fill="#0062E3" />
+          <path d="M16 6L19.2 13.2L26 16L19.2 18.8L16 26L12.8 18.8L6 16L12.8 13.2L16 6Z" fill="#FFFFFF" />
+          <circle cx="16" cy="16" r="3" fill="#00A698" />
+        </svg>
+        <span class="brand-text">Fair Orbit<span>.</span></span>
+      </a>
+
+      <div class="payment-header-right">
+        <span class="ssl-trust-badge">🔒 256-Bit TLS Encrypted Checkout</span>
+        <a href="index.html" class="btn-back-home">← Cancel &amp; Return</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="payment-main-container" id="payment-main-container">
+    <!-- Progress Bar -->
+    <div class="payment-progress-card" id="payment-progress-card">
+      <div class="booking-progress-bar">
+        <div class="step completed" id="step-label-1">1. Selection</div>
+        <div class="step completed" id="step-label-2">2. Traveller Details</div>
+        <div class="step active">3. Payment</div>
+        <div class="step">4. Confirmation</div>
+      </div>
+    </div>
+
+    <!-- Empty Checkout State (shown if no pending booking exists) -->
+    <div class="empty-checkout-card" id="empty-checkout-card" style="display: none;">
+      <div style="font-size: 3rem;">💳</div>
+      <h2>No Active Booking to Pay For</h2>
+      <p>Select a flight, hotel, or car hire deal on Fair Orbit first, enter your traveller details, and proceed to the payment gateway.</p>
+      <a href="index.html" class="btn btn-primary btn-lg" style="text-decoration: none;">Browse Flights &amp; Deals ➔</a>
+    </div>
+
+    <!-- Main 2-Column Payment Gateway Layout -->
+    <div class="payment-layout-grid" id="payment-layout-grid">
+      <!-- Left Column: Payment Methods & Form -->
+      <section class="payment-card-panel">
+        <div class="panel-header">
+          <div>
+            <h1>Choose Payment Method</h1>
+            <p>Instant confirmation · Zero hidden gateway surcharge</p>
+          </div>
+          <span class="badge badge-eco">PCI-DSS Verified</span>
+        </div>
+
+        <div class="panel-body">
+          <!-- Method Tabs -->
+          <div class="payment-methods-tabs" role="tablist">
+            <button type="button" class="pm-tab-btn active" data-method="card" role="tab" aria-selected="true">
+              <span class="pm-icon">💳</span>
+              <span>Card</span>
+            </button>
+            <button type="button" class="pm-tab-btn" data-method="upi" role="tab" aria-selected="false">
+              <span class="pm-icon">📱</span>
+              <span>UPI / QR</span>
+            </button>
+            <button type="button" class="pm-tab-btn" data-method="netbanking" role="tab" aria-selected="false">
+              <span class="pm-icon">🏦</span>
+              <span>Net Banking</span>
+            </button>
+            <button type="button" class="pm-tab-btn" data-method="wallet" role="tab" aria-selected="false">
+              <span class="pm-icon">👛</span>
+              <span>Wallets</span>
+            </button>
+          </div>
+
+          <div class="payment-form-error" id="payment-form-error"></div>
+
+          <form id="payment-gateway-form" novalidate>
+            <!-- 1. CREDIT / DEBIT CARD -->
+            <div class="pm-panel active" id="panel-card">
+              <div class="card-brands-row">
+                <span class="card-brands-label">Accepted Cards</span>
+                <div class="card-brands-pills">
+                  <span class="card-network-pill" data-network="VISA">VISA</span>
+                  <span class="card-network-pill" data-network="MASTERCARD">Mastercard</span>
+                  <span class="card-network-pill" data-network="RUPAY">RuPay</span>
+                  <span class="card-network-pill" data-network="AMEX">Amex</span>
+                </div>
+              </div>
+
+              <div class="form-group" style="margin-bottom: 16px;">
+                <label class="auth-form-label" for="card-number">Card Number *</label>
+                <div class="input-with-badge">
+                  <input type="text" id="card-number" class="sk-input" inputmode="numeric" maxlength="19"
+                    placeholder="4532 8910 2345 6789" autocomplete="cc-number" />
+                  <span class="input-network-badge" id="card-network-badge" style="display: none;">CARD</span>
+                </div>
+              </div>
+
+              <div class="form-row two-col">
+                <div class="form-group">
+                  <label class="auth-form-label" for="card-expiry">Expiry Date (MM/YY) *</label>
+                  <input type="text" id="card-expiry" class="sk-input" inputmode="numeric" maxlength="5"
+                    placeholder="08/29" autocomplete="cc-exp" />
+                </div>
+                <div class="form-group">
+                  <label class="auth-form-label" for="card-cvv">CVV / CVC *</label>
+                  <input type="password" id="card-cvv" class="sk-input" inputmode="numeric" maxlength="4"
+                    placeholder="123" autocomplete="cc-csc" />
+                </div>
+              </div>
+
+              <div class="form-row two-col">
+                <div class="form-group">
+                  <label class="auth-form-label" for="card-holder">Name on Card *</label>
+                  <input type="text" id="card-holder" class="sk-input" placeholder="e.g. Himan Verma"
+                    autocomplete="cc-name" />
+                </div>
+                <div class="form-group">
+                  <label class="auth-form-label" for="card-zip">Billing Postal / PIN Code</label>
+                  <input type="text" id="card-zip" class="sk-input" placeholder="110001" value="110001" />
+                </div>
+              </div>
+            </div>
+
+            <!-- 2. UPI / QR -->
+            <div class="pm-panel" id="panel-upi">
+              <div class="upi-apps-grid">
+                <button type="button" class="upi-app-chip active" data-upi-suffix="@okicici">Google Pay</button>
+                <button type="button" class="upi-app-chip" data-upi-suffix="@ybl">PhonePe</button>
+                <button type="button" class="upi-app-chip" data-upi-suffix="@paytm">Paytm UPI</button>
+                <button type="button" class="upi-app-chip" data-upi-suffix="@upi">BHIM UPI</button>
+              </div>
+
+              <div class="form-group">
+                <label class="auth-form-label" for="upi-id-input">Enter your UPI ID / VPA *</label>
+                <input type="text" id="upi-id-input" class="sk-input" placeholder="yourname@okicici" />
+              </div>
+
+              <div class="upi-qr-box">
+                <svg width="72" height="72" viewBox="0 0 24 24" fill="#05203C" style="flex-shrink: 0;">
+                  <path
+                    d="M3 3h6v6H3V3zm2 2v2h2V5H5zm8-2h6v6h-6V3zm2 2v2h2V5h-2zM3 13h6v6H3v-6zm2 2v2h2v-2H5zm13-2h3v2h-3v-2zm-5 0h2v3h-2v-3zm3 3h2v3h-2v-3zm-3 2h2v2h-2v-2zm5 0h3v2h-3v-2z" />
+                </svg>
+                <div>
+                  <strong>Instant UPI Collect / Scan</strong>
+                  <p>Approve the payment request in your UPI app or scan with GPay, PhonePe, or Paytm for zero-fee instant settlement.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- 3. NET BANKING -->
+            <div class="pm-panel" id="panel-netbanking">
+              <label class="auth-form-label" style="margin-bottom: 10px; display: block;">Select Popular Bank</label>
+              <div class="bank-grid">
+                <button type="button" class="bank-option-btn active" data-bank="HDFC Bank">HDFC Bank</button>
+                <button type="button" class="bank-option-btn" data-bank="ICICI Bank">ICICI Bank</button>
+                <button type="button" class="bank-option-btn" data-bank="State Bank of India">SBI</button>
+                <button type="button" class="bank-option-btn" data-bank="Axis Bank">Axis Bank</button>
+                <button type="button" class="bank-option-btn" data-bank="Kotak Mahindra Bank">Kotak Bank</button>
+                <button type="button" class="bank-option-btn" data-bank="IndusInd Bank">IndusInd Bank</button>
+              </div>
+
+              <div class="form-group">
+                <label class="auth-form-label" for="other-bank-select">Or Choose Another Bank</label>
+                <select id="other-bank-select" class="sk-select">
+                  <option value="">-- Use Selected Bank Above --</option>
+                  <option value="Bank of Baroda">Bank of Baroda</option>
+                  <option value="Punjab National Bank">Punjab National Bank</option>
+                  <option value="Canara Bank">Canara Bank</option>
+                  <option value="Yes Bank">Yes Bank</option>
+                  <option value="IDFC FIRST Bank">IDFC FIRST Bank</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- 4. WALLETS & PAY LATER -->
+            <div class="pm-panel" id="panel-wallet">
+              <div class="wallet-options-list">
+                <label class="wallet-option-row active">
+                  <span class="wallet-option-left">
+                    <input type="radio" name="wallet-choice" value="Amazon Pay Balance" checked />
+                    <span>Amazon Pay Balance</span>
+                  </span>
+                  <span class="wallet-tag">Instant 1-Tap</span>
+                </label>
+                <label class="wallet-option-row">
+                  <span class="wallet-option-left">
+                    <input type="radio" name="wallet-choice" value="Paytm Wallet" />
+                    <span>Paytm Postpaid &amp; Wallet</span>
+                  </span>
+                  <span class="wallet-tag">Zero Fee</span>
+                </label>
+                <label class="wallet-option-row">
+                  <span class="wallet-option-left">
+                    <input type="radio" name="wallet-choice" value="PhonePe Wallet" />
+                    <span>PhonePe Wallet</span>
+                  </span>
+                  <span class="wallet-tag">Fast Checkout</span>
+                </label>
+                <label class="wallet-option-row">
+                  <span class="wallet-option-left">
+                    <input type="radio" name="wallet-choice" value="Simpl Pay Later" />
+                    <span>Simpl · Pay in 15 Days</span>
+                  </span>
+                  <span class="wallet-tag">0% Interest</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Promo Code -->
+            <div class="promo-code-box">
+              <label class="auth-form-label" for="promo-code-input">Have a Fair Orbit Promo Code?</label>
+              <div class="promo-input-row">
+                <input type="text" id="promo-code-input" class="sk-input" placeholder="Enter code (e.g. FAIRORBIT10)" />
+                <button type="button" class="btn btn-secondary" id="btn-apply-promo">Apply</button>
+              </div>
+              <div class="promo-hint">Try <code>FAIRORBIT10</code> (10% off) or <code>ORBIT500</code> (₹500 off)</div>
+              <div class="promo-status-msg" id="promo-status-msg"></div>
+            </div>
+
+            <!-- Pay CTA -->
+            <div class="pay-submit-wrap">
+              <button type="submit" class="btn-pay-now" id="btn-pay-now">
+                <span>🔒 Pay Securely</span>
+              </button>
+              <div class="security-guarantees-strip">
+                <span>✓ 100% Buyer Protection</span>
+                <span>✓ Instant E-Ticket / Voucher</span>
+                <span>✓ PCI-DSS Level 1 Compliant</span>
+              </div>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- Right Column: Sticky Order Summary -->
+      <aside class="summary-card-panel" id="order-summary-panel">
+        <div class="summary-item-banner">
+          <span class="summary-type-pill" id="summary-type-pill">FLIGHT BOOKING</span>
+          <h3 id="summary-title">Loading booking...</h3>
+          <p id="summary-subtitle"></p>
+        </div>
+
+        <div class="summary-customer-box">
+          <div class="sc-label">Booked For</div>
+          <div><strong id="summary-customer-name">-</strong></div>
+          <div style="color: var(--sk-text-secondary);" id="summary-customer-contact">-</div>
+        </div>
+
+        <div class="summary-breakdown" id="summary-breakdown">
+          <!-- Populated by JS -->
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- Gateway Processing Overlay -->
+  <div class="payment-processing-overlay" id="payment-processing-overlay" role="dialog" aria-modal="true"
+    aria-live="polite">
+    <div class="payment-processing-card">
+      <div class="gateway-spinner"></div>
+      <div class="gateway-status-title" id="gateway-status-title">Connecting to Secure Gateway...</div>
+      <p class="gateway-status-sub" id="gateway-status-sub">Please do not refresh or close this window.</p>
+    </div>
+  </div>
+
+  <script type="module" src="js/payment.js"></script>
+</body>
+
+</html>

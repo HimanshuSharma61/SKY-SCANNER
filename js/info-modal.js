@@ -36,11 +36,11 @@ export function renderInfoModal(topic) {
     'cities-airports': { title: 'Cities & Airports Guide', render: renderCitiesAirports },
     'hotels-india': { title: 'Hotels in India · Curated Stays', render: renderHotelsIndia },
     'car-hire-deals': { title: 'Car Hire Deals & Rental Guide', render: renderCarHireDeals },
-    'about': { title: 'About Skyscanner', render: renderAboutSkyscanner },
-    'why-skyscanner': { title: 'Why Skyscanner?', render: renderWhySkyscanner },
+    'about': { title: 'About Fair Orbit', render: renderAboutFairOrbit },
+    'why-fair-orbit': { title: 'Why Fair Orbit?', render: renderWhyFairOrbit },
     'media-press': { title: 'Media & Press Centre', render: renderMediaPress },
     'sustainability': { title: 'Sustainability & Greener Choices', render: renderSustainability },
-    'careers': { title: 'Careers at Skyscanner', render: renderCareers }
+    'careers': { title: 'Careers at Fair Orbit', render: renderCareers }
   };
 
   const currentTopic = topicsMap[topic] || topicsMap['help-support'];
@@ -56,7 +56,7 @@ export function renderInfoModal(topic) {
         <button type="button" class="info-chip ${topic === 'hotels-india' ? 'active' : ''}" data-topic="hotels-india">🏨 Hotels</button>
         <button type="button" class="info-chip ${topic === 'car-hire-deals' ? 'active' : ''}" data-topic="car-hire-deals">🚗 Car Hire</button>
         <button type="button" class="info-chip ${topic === 'about' ? 'active' : ''}" data-topic="about">🏢 About Us</button>
-        <button type="button" class="info-chip ${topic === 'why-skyscanner' ? 'active' : ''}" data-topic="why-skyscanner">⭐ Why Us</button>
+        <button type="button" class="info-chip ${topic === 'why-fair-orbit' ? 'active' : ''}" data-topic="why-fair-orbit">⭐ Why Us</button>
         <button type="button" class="info-chip ${topic === 'privacy-settings' ? 'active' : ''}" data-topic="privacy-settings">🔒 Privacy Settings</button>
         <button type="button" class="info-chip ${topic === 'sustainability' ? 'active' : ''}" data-topic="sustainability">🌱 Sustainability</button>
         <button type="button" class="info-chip ${topic === 'careers' ? 'active' : ''}" data-topic="careers">💼 Careers</button>
@@ -133,7 +133,7 @@ function renderHelpSupport() {
           <span class="faq-chevron">▼</span>
         </button>
         <div class="faq-answer-content">
-          <p>Because Skyscanner is a travel search engine, <strong>your booking is made directly with the airline or travel agent</strong> (such as IndiGo, Air India, MakeMyTrip, or Booking.com). To modify or cancel your trip:</p>
+          <p>Because Fair Orbit is a travel search engine, <strong>your booking is made directly with the airline or travel agent</strong> (such as IndiGo, Air India, MakeMyTrip, or Booking.com). To modify or cancel your trip:</p>
           <ol>
             <li>Find your booking confirmation email which contains your booking reference (PNR).</li>
             <li>Identify the travel provider listed on your confirmation.</li>
@@ -274,7 +274,7 @@ function renderPrivacySettings() {
       <div class="privacy-intro-icon">🛡️</div>
       <div>
         <h3>Your Privacy &amp; Data Choices</h3>
-        <p>At Skyscanner, we believe your personal travel data belongs to you. We never sell your personal information or use cookies to artificially increase flight fares.</p>
+        <p>At Fair Orbit, we believe your personal travel data belongs to you. We never sell your personal information or use cookies to artificially increase flight fares.</p>
       </div>
     </div>
 
@@ -285,7 +285,7 @@ function renderPrivacySettings() {
             <h4>Strictly Necessary Cookies</h4>
             <span class="badge badge-eco">Always Active</span>
           </div>
-          <p>Essential for the Skyscanner website to function, maintain your secure sessions, remember your selected currency, and execute flight searches.</p>
+          <p>Essential for the Fair Orbit website to function, maintain your secure sessions, remember your selected currency, and execute flight searches.</p>
         </div>
         <div class="switch-control">
           <input type="checkbox" id="pref-necessary" checked disabled class="toggle-checkbox" />
@@ -352,7 +352,7 @@ function renderSecurityCookies() {
   return `
     <div class="info-hero-banner">
       <h3>Security &amp; Cookie Architecture</h3>
-      <p>How Skyscanner protects your data, verifies airline integrity, and operates transparently.</p>
+      <p>How Fair Orbit protects your data, verifies airline integrity, and operates transparently.</p>
     </div>
 
     <div class="security-badges-row">
@@ -421,29 +421,29 @@ function renderSecurityCookies() {
 function renderTermsOfService() {
   return `
     <div class="info-hero-banner">
-      <h3>Skyscanner Terms of Service</h3>
+      <h3>Fair Orbit Terms of Service</h3>
       <p>Last updated: October 2026 · Effective for all worldwide travelers.</p>
     </div>
 
     <div class="terms-content-box">
       <div class="terms-section">
         <h4>1. Our Role as a Metasearch Provider</h4>
-        <p>Skyscanner operates an independent price comparison and search aggregation platform. We index and compare travel deals from over 1,200 airlines, online travel agencies, hotel properties, and car rental companies. When you choose an offer, your transaction and contract are executed directly with that respective travel provider.</p>
+        <p>Fair Orbit operates an independent price comparison and search aggregation platform. We index and compare travel deals from over 1,200 airlines, online travel agencies, hotel properties, and car rental companies. When you choose an offer, your transaction and contract are executed directly with that respective travel provider.</p>
       </div>
 
       <div class="terms-section">
         <h4>2. Accuracy of Prices &amp; Fare Availability</h4>
-        <p>We continually refresh and verify flight fares using real-time API integrations and price feeds. Because airline seat inventory fluctuates based on global booking volume, final confirmation occurs upon checkout on the partner platform. Skyscanner guarantees that displayed prices incorporate all mandatory taxes and carrier surcharges.</p>
+        <p>We continually refresh and verify flight fares using real-time API integrations and price feeds. Because airline seat inventory fluctuates based on global booking volume, final confirmation occurs upon checkout on the partner platform. Fair Orbit guarantees that displayed prices incorporate all mandatory taxes and carrier surcharges.</p>
       </div>
 
       <div class="terms-section">
         <h4>3. Intellectual Property &amp; Acceptable Use</h4>
-        <p>All design assets, proprietary flight sorting algorithms, and codebases are owned by Skyscanner Ltd. The platform is designed strictly for personal, non-commercial travel planning. Automated scraping, data harvesting, or reverse engineering of Skyscanner search endpoints is strictly prohibited.</p>
+        <p>All design assets, proprietary flight sorting algorithms, and codebases are owned by Fair Orbit Ltd. The platform is designed strictly for personal, non-commercial travel planning. Automated scraping, data harvesting, or reverse engineering of Fair Orbit search endpoints is strictly prohibited.</p>
       </div>
 
       <div class="terms-section">
         <h4>4. Changes, Cancellations, and Refunds</h4>
-        <p>Terms of carriage, baggage allowances, cancellation fees, and refunds are determined by the airline or travel agency with whom your booking was concluded. Skyscanner provides customer support guidance to facilitate direct liaison with your chosen provider.</p>
+        <p>Terms of carriage, baggage allowances, cancellation fees, and refunds are determined by the airline or travel agency with whom your booking was concluded. Fair Orbit provides customer support guidance to facilitate direct liaison with your chosen provider.</p>
       </div>
 
       <div class="terms-section">
@@ -685,7 +685,7 @@ function renderCarHireDeals() {
       <ul>
         <li><strong>Driving License:</strong> Valid original driving license held for at least 1 year.</li>
         <li><strong>Security Deposit:</strong> Refundable pre-authorization deposit via credit or debit card at counter.</li>
-        <li><strong>Fuel Policy:</strong> All Skyscanner partners guarantee a transparent <em>Full-to-Full</em> fuel policy.</li>
+        <li><strong>Fuel Policy:</strong> All Fair Orbit partners guarantee a transparent <em>Full-to-Full</em> fuel policy.</li>
       </ul>
       <button type="button" class="btn btn-primary" id="btn-go-to-cars" style="margin-top:12px;">
         Browse All Car Hire Deals ➔
@@ -695,12 +695,12 @@ function renderCarHireDeals() {
 }
 
 // ========================================================
-// 10. ABOUT SKYSCANNER
+// 10. ABOUT FAIR ORBIT
 // ========================================================
-function renderAboutSkyscanner() {
+function renderAboutFairOrbit() {
   return `
     <div class="info-hero-banner">
-      <h3>About Skyscanner</h3>
+      <h3>About Fair Orbit</h3>
       <p>We started in 2003 with one simple mission: make flight search transparent, honest, and effortless for every traveler.</p>
     </div>
 
@@ -725,20 +725,20 @@ function renderAboutSkyscanner() {
 
     <div class="about-story-text">
       <h4>Our Journey</h4>
-      <p>Skyscanner was founded in Edinburgh by three tech professionals who were tired of visiting dozens of airline websites just to find a cheap flight for a ski trip. Today, Skyscanner is the world's most trusted travel search engine, helping travelers find flights, hotels, and car rentals with 100% price transparency.</p>
+      <p>Fair Orbit was founded in Edinburgh by three tech professionals who were tired of visiting dozens of airline websites just to find a cheap flight for a ski trip. Today, Fair Orbit is the world's most trusted travel search engine, helping travelers find flights, hotels, and car rentals with 100% price transparency.</p>
       <p>With global offices in Edinburgh, London, Barcelona, Singapore, Miami, Tokyo, and Shenzhen, we are a passionate international team dedicated to putting travelers first.</p>
     </div>
   `;
 }
 
 // ========================================================
-// 11. WHY SKYSCANNER?
+// 11. WHY FAIR ORBIT?
 // ========================================================
-function renderWhySkyscanner() {
+function renderWhyFairOrbit() {
   return `
     <div class="info-hero-banner">
       <h3>Why Millions of Travelers Choose Us</h3>
-      <p>Discover the values and technical advantages that make Skyscanner the world's favourite travel companion.</p>
+      <p>Discover the values and technical advantages that make Fair Orbit the world's favourite travel companion.</p>
     </div>
 
     <div class="why-us-grid">
@@ -779,12 +779,12 @@ function renderMediaPress() {
     <div class="press-releases-list">
       <div class="press-item">
         <span class="press-date">October 2026</span>
-        <h4>Skyscanner Unveils Horizons: Global Travel Trend Forecast 2027</h4>
+        <h4>Fair Orbit Unveils Horizons: Global Travel Trend Forecast 2027</h4>
         <p>New travel data reveals significant surge in off-peak destination discovery and eco-friendly multi-modal itineraries.</p>
       </div>
       <div class="press-item">
         <span class="press-date">August 2026</span>
-        <h4>Skyscanner Expands Free Open Travel APIs to 10,000+ Developers</h4>
+        <h4>Fair Orbit Expands Free Open Travel APIs to 10,000+ Developers</h4>
         <p>Announcing instant live flight search feeds and open exchange rate connectivity for students and innovators worldwide.</p>
       </div>
     </div>
@@ -792,7 +792,7 @@ function renderMediaPress() {
     <div class="domestic-tips-card" style="margin-top:20px;">
       <h4>📰 Media Contact</h4>
       <p>For press inquiries, expert travel spokespeople commentary, or customized travel data requests:</p>
-      <p style="margin-top:6px;"><strong>Email:</strong> <a href="mailto:press@skyscanner.net" style="color:var(--sk-blue-primary);">press@skyscanner.net</a></p>
+      <p style="margin-top:6px;"><strong>Email:</strong> <a href="mailto:press@fairorbit.net" style="color:var(--sk-blue-primary);">press@fairorbit.net</a></p>
       <p><strong>Response Time:</strong> Urgent press queries answered within 4 hours.</p>
     </div>
   `;
@@ -834,7 +834,7 @@ function renderSustainability() {
 function renderCareers() {
   return `
     <div class="info-hero-banner">
-      <h3>Careers at Skyscanner</h3>
+      <h3>Careers at Fair Orbit</h3>
       <p>Join a diverse, global team transforming the way the world travels.</p>
     </div>
 
@@ -860,21 +860,21 @@ function renderCareers() {
           <strong>Software Engineering &amp; Platform Architecture</strong>
           <span style="font-size:0.8rem; color:var(--sk-text-secondary); display:block;">Frontend (React/Vanilla JS), Distributed Systems, Cloud Infrastructure</span>
         </div>
-        <button type="button" class="btn btn-primary btn-sm" onclick="alert('Thank you for your interest! Please submit your portfolio or resume to careers@skyscanner.net')">Apply ➔</button>
+        <button type="button" class="btn btn-primary btn-sm" onclick="alert('Thank you for your interest! Please submit your portfolio or resume to careers@fairorbit.net')">Apply ➔</button>
       </div>
       <div class="dept-row">
         <div>
           <strong>Product Design &amp; User Experience Research</strong>
           <span style="font-size:0.8rem; color:var(--sk-text-secondary); display:block;">Design Systems, Accessibility, Interaction Design</span>
         </div>
-        <button type="button" class="btn btn-primary btn-sm" onclick="alert('Thank you for your interest! Please submit your portfolio or resume to careers@skyscanner.net')">Apply ➔</button>
+        <button type="button" class="btn btn-primary btn-sm" onclick="alert('Thank you for your interest! Please submit your portfolio or resume to careers@fairorbit.net')">Apply ➔</button>
       </div>
       <div class="dept-row">
         <div>
           <strong>Data Science, Machine Learning &amp; AI</strong>
           <span style="font-size:0.8rem; color:var(--sk-text-secondary); display:block;">Fare Prediction Models, Ranking Algorithms, Anomaly Detection</span>
         </div>
-        <button type="button" class="btn btn-primary btn-sm" onclick="alert('Thank you for your interest! Please submit your portfolio or resume to careers@skyscanner.net')">Apply ➔</button>
+        <button type="button" class="btn btn-primary btn-sm" onclick="alert('Thank you for your interest! Please submit your portfolio or resume to careers@fairorbit.net')">Apply ➔</button>
       </div>
     </div>
   `;

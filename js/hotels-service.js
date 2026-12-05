@@ -325,7 +325,7 @@ export const HOTELS_DATABASE = [
     amenities: ['Aquaventure Waterpark Included', 'Private Beach', '29 Restaurants', 'Free WiFi', 'Luxury Spa'],
     freeCancellation: true,
     breakfastIncluded: true,
-    dealProvider: 'Skyscanner Direct'
+    dealProvider: 'Fair Orbit Direct'
   },
   {
     id: 'H_DXB_2',
@@ -434,7 +434,7 @@ export const HOTELS_DATABASE = [
     amenities: ['World Famous Rooftop Infinity Pool', 'SkyPark Observation', 'Direct Casino & Mall', 'Banyan Tree Spa'],
     freeCancellation: true,
     breakfastIncluded: true,
-    dealProvider: 'Skyscanner Direct'
+    dealProvider: 'Fair Orbit Direct'
   },
   {
     id: 'H_SIN_2',
@@ -498,7 +498,7 @@ export const HOTELS_DATABASE = [
     amenities: ['Michelin Dining', 'Afternoon Tea', 'Near Green Park', 'Luxury Valet', 'Free WiFi'],
     freeCancellation: true,
     breakfastIncluded: true,
-    dealProvider: 'Skyscanner'
+    dealProvider: 'Fair Orbit'
   },
   {
     id: 'H_PAR_1',

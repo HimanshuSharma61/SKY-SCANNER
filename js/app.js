@@ -19,7 +19,8 @@ import {
   updateCurrencyDisplays,
   updateSavedCountBadge,
   renderFlightResults,
-  updateActiveFiltersBadge
+  updateActiveFiltersBadge,
+  resumeCompletedPaymentIfAny
 } from './ui-handlers.js';
 import { openInfoModal, closeInfoModal } from './info-modal.js';
 import { initAuthUI } from './auth-ui.js';
@@ -65,6 +66,9 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   // 10. Setup Modal controls (API Keys, Currency, Saved Flights)
   setupModals();
+
+  // 10b. Restore confirmed booking modal if returning from payment gateway
+  resumeCompletedPaymentIfAny();
 
   // 11. Initial Flight Search & Explore Destinations
   await triggerFlightSearch(false);

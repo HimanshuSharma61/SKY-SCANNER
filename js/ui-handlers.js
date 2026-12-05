@@ -490,7 +490,8 @@ export function renderBookingModalStep() {
         <div class="booking-progress-bar">
           <div class="step completed">1. Deals</div>
           <div class="step active">2. Passenger Details</div>
-          <div class="step">3. Confirmation</div>
+          <div class="step">3. Payment</div>
+          <div class="step">4. Confirmation</div>
         </div>
 
         <div class="passenger-form-container">
@@ -557,7 +558,7 @@ export function renderBookingModalStep() {
 
             <div class="form-actions-row">
               <button type="button" class="btn btn-secondary" id="btn-back-to-providers">Back</button>
-              <button type="submit" class="btn btn-primary btn-lg">Confirm & Generate E-Ticket ➔</button>
+              <button type="submit" class="btn btn-primary btn-lg">Proceed to Payment ➔</button>
             </div>
           </form>
         </div>
@@ -573,6 +574,7 @@ export function renderBookingModalStep() {
       e.preventDefault();
       const pName = `${document.getElementById('p-firstname').value} ${document.getElementById('p-lastname').value}`;
       const pEmail = document.getElementById('p-email').value;
+      const pPhone = document.getElementById('p-phone').value;
       const seat = document.getElementById('p-seat').value;
       const pnr = `SKY${Math.floor(100000 + Math.random() * 900000)}`;
 
@@ -586,29 +588,19 @@ export function renderBookingModalStep() {
         bookingDate: new Date().toLocaleDateString('en-GB')
       };
 
-      try {
-        const allBookings = JSON.parse(localStorage.getItem('skyscanner_all_confirmed_bookings') || '[]');
-        allBookings.unshift({
-          pnr,
-          passengerName: pName,
-          email: pEmail,
-          seat,
-          flightNumber: flight.flightNumber,
-          airlineName: flight.airline?.name,
-          originCode: flight.origin?.code,
-          destCode: flight.dest?.code,
-          price: currentProvider.price,
-          providerName: currentProvider.name,
-          date: new Date().toLocaleDateString('en-GB')
-        });
-        localStorage.setItem('skyscanner_all_confirmed_bookings', JSON.stringify(allBookings));
-      } catch {}
-
-      AppState.setState({
-        activeBookingStep: 'confirmed',
-        latestBookingConfirmed: booking
+      startPaymentCheckout({
+        type: 'flight',
+        currency,
+        title: `${flight.origin.code} ➔ ${flight.dest.code} · ${flight.airline.name}`,
+        subtitle: `Flight ${flight.flightNumber} · ${flight.depTime} – ${flight.arrTime} (${flight.cabinClass})`,
+        customer: { name: pName, email: pEmail, phone: pPhone },
+        lineItems: [
+          { label: `Base Fare & Taxes (${flight.flightNumber})`, amountINR: currentProvider.price },
+          { label: `Booking Provider (${currentProvider.name})`, amountINR: 0 }
+        ],
+        totalAmountINR: currentProvider.price,
+        booking
       });
-      renderBookingModalStep();
     });
   } else if (activeBookingStep === 'confirmed') {
     const booking = AppState.getState().latestBookingConfirmed;
@@ -674,6 +666,7 @@ export function renderBookingModalStep() {
               <div class="gate-info">
                 <span>Terminal 3 · Gate opens 45m prior to departure</span>
                 <span class="booked-with">Booked via ${booking.provider.name} · Paid ${formatCurrency(booking.provider.price, currency)}</span>
+                ${booking.payment ? `<span style="font-size:0.75rem; color:#137333; font-weight:600;">✓ Paid via ${booking.payment.method} · TXN: ${booking.payment.transactionId}</span>` : ''}
               </div>
             </div>
           </div>
@@ -1142,7 +1135,7 @@ function getHotelRoomsForBooking(hotel) {
       bed: '1 Queen Bed or 2 Twins',
       size: '28 m²',
       view: 'Courtyard View',
-      provider: 'Skyscanner Direct Deals',
+      provider: 'Fair Orbit Direct Deals',
       priceINR: Math.round(hotel.priceINR * 0.82),
       badge: 'Best Value',
       badgeClass: 'saver',
@@ -1219,8 +1212,8 @@ export function renderHotelModalStep(roomsList) {
 
         <div class="room-options-list">
           ${rooms.map(r => {
-            const totalForStay = r.priceINR * nights;
-            return `
+      const totalForStay = r.priceINR * nights;
+      return `
               <div class="room-option-card ${r.id === 'deluxe' ? 'featured-room' : ''}">
                 <div class="room-header-row">
                   <div class="room-title-col">
@@ -1248,7 +1241,7 @@ export function renderHotelModalStep(roomsList) {
                 </div>
               </div>
             `;
-          }).join('')}
+    }).join('')}
         </div>
       </div>
     `;
@@ -1277,7 +1270,8 @@ export function renderHotelModalStep(roomsList) {
         <div class="booking-progress-bar">
           <div class="step completed">1. Room & Rate</div>
           <div class="step active">2. Guest Information</div>
-          <div class="step">3. Confirmation</div>
+          <div class="step">3. Payment</div>
+          <div class="step">4. Confirmation</div>
         </div>
 
         <div class="booking-flight-summary-card" style="margin-bottom: 18px;">
@@ -1356,7 +1350,7 @@ export function renderHotelModalStep(roomsList) {
 
             <div class="form-actions-row">
               <button type="button" class="btn btn-secondary" id="btn-back-to-rooms">Back to Rooms</button>
-              <button type="submit" class="btn btn-primary btn-lg">Confirm & Reserve Room ➔</button>
+              <button type="submit" class="btn btn-primary btn-lg">Proceed to Payment ➔</button>
             </div>
           </form>
         </div>
@@ -1372,6 +1366,7 @@ export function renderHotelModalStep(roomsList) {
       e.preventDefault();
       const guestName = `${document.getElementById('h-firstname').value} ${document.getElementById('h-lastname').value}`;
       const email = document.getElementById('h-email').value;
+      const phone = document.getElementById('h-phone').value;
       const bed = document.getElementById('h-bed').value;
       const arrival = document.getElementById('h-arrival').value;
       const requests = document.getElementById('h-requests').value;
@@ -1393,11 +1388,19 @@ export function renderHotelModalStep(roomsList) {
         bookingDate: new Date().toLocaleDateString('en-GB')
       };
 
-      AppState.setState({
-        hotelBookingStep: 'confirmed',
-        latestHotelBooking: booking
+      startPaymentCheckout({
+        type: 'hotel',
+        currency,
+        title: `${hotel.name} · ${selectedRoom.name}`,
+        subtitle: `${hotelParams.checkIn || '11-10-2026'} to ${hotelParams.checkOut || '15-10-2026'} (${nights} nights) · ${hotelParams.guests || 2} guests`,
+        customer: { name: guestName, email, phone },
+        lineItems: [
+          { label: `Room Rate (${nights} nights)`, amountINR: totalStay },
+          { label: 'Taxes & Service Fees (12% GST)', amountINR: taxes }
+        ],
+        totalAmountINR: grandTotal,
+        booking
       });
-      renderHotelModalStep(rooms);
     });
 
   } else if (step === 'confirmed') {
@@ -1466,7 +1469,8 @@ export function renderHotelModalStep(roomsList) {
               </div>
               <div class="gate-info">
                 <span>📍 ${hotel.location}</span>
-                <span class="booked-with">Booked via ${booking.room.provider} · Total: ${formatCurrency(booking.totalPrice, currency)} (Pay at Property)</span>
+                <span class="booked-with">Booked via ${booking.room.provider} · ${booking.payment ? `Paid ${formatCurrency(booking.totalPrice, currency)}` : `Total: ${formatCurrency(booking.totalPrice, currency)} (Pay at Property)`}</span>
+                ${booking.payment ? `<span style="font-size:0.75rem; color:#137333; font-weight:600;">✓ Paid via ${booking.payment.method} · TXN: ${booking.payment.transactionId}</span>` : ''}
                 <span style="font-size:0.75rem; color:#137333; font-weight:600;">✓ Free cancellation guaranteed</span>
               </div>
             </div>
@@ -1688,7 +1692,8 @@ export function renderCarModalStep() {
         <div class="booking-progress-bar">
           <div class="step completed">1. Protection & Extras</div>
           <div class="step active">2. Driver Details</div>
-          <div class="step">3. Confirmation</div>
+          <div class="step">3. Payment</div>
+          <div class="step">4. Confirmation</div>
         </div>
 
         <div class="booking-flight-summary-card" style="margin-bottom: 18px;">
@@ -1760,7 +1765,7 @@ export function renderCarModalStep() {
 
             <div class="form-actions-row">
               <button type="button" class="btn btn-secondary" id="btn-back-to-car-protection">Back to Options</button>
-              <button type="submit" class="btn btn-primary btn-lg">Confirm & Reserve Vehicle ➔</button>
+              <button type="submit" class="btn btn-primary btn-lg">Proceed to Payment ➔</button>
             </div>
           </form>
         </div>
@@ -1776,6 +1781,7 @@ export function renderCarModalStep() {
       e.preventDefault();
       const driverName = `${document.getElementById('c-firstname').value} ${document.getElementById('c-lastname').value}`;
       const email = document.getElementById('c-email').value;
+      const phone = document.getElementById('c-phone').value;
       const license = document.getElementById('c-license').value;
       const flightNo = document.getElementById('c-flightno').value;
       const ref = `CAR-${Math.floor(100000 + Math.random() * 900000)}`;
@@ -1796,11 +1802,20 @@ export function renderCarModalStep() {
         bookingDate: new Date().toLocaleDateString('en-GB')
       };
 
-      AppState.setState({
-        carBookingStep: 'confirmed',
-        latestCarBooking: booking
+      const lineItems = [{ label: `Vehicle (${car.name} × ${rentalDays} days)`, amountINR: basePrice }];
+      if (protectionTotal > 0) lineItems.push({ label: 'Full Zero-Excess Protection', amountINR: protectionTotal });
+      if (addonsTotal > 0) lineItems.push({ label: 'Selected Add-ons', amountINR: addonsTotal });
+
+      startPaymentCheckout({
+        type: 'car',
+        currency,
+        title: `${car.name} (${car.supplier})`,
+        subtitle: `Pick-up: ${booking.pickupLocation} · ${rentalDays} days rental`,
+        customer: { name: driverName, email, phone },
+        lineItems,
+        totalAmountINR: totalAmount,
+        booking
       });
-      renderCarModalStep();
     });
 
   } else if (step === 'confirmed') {
@@ -1869,7 +1884,8 @@ export function renderCarModalStep() {
               </div>
               <div class="gate-info">
                 <span>📍 ${booking.pickupLocation}</span>
-                <span class="booked-with">Full-to-Full Fuel Policy · Total: ${formatCurrency(booking.totalPrice, currency)}</span>
+                <span class="booked-with">Full-to-Full Fuel Policy · ${booking.payment ? `Paid ${formatCurrency(booking.totalPrice, currency)}` : `Total: ${formatCurrency(booking.totalPrice, currency)}`}</span>
+                ${booking.payment ? `<span style="font-size:0.75rem; color:#137333; font-weight:600;">✓ Paid via ${booking.payment.method} · TXN: ${booking.payment.transactionId}</span>` : ''}
                 <span style="font-size:0.75rem; color:#137333; font-weight:600;">✓ Unlimited mileage included · Free cancellation up to 48h</span>
               </div>
             </div>
@@ -2140,4 +2156,78 @@ export function openApiSettingsModal() {
   }
 
   modal.classList.add('active');
+}
+
+// ========================================================
+// PAYMENT GATEWAY INTEGRATION HELPERS
+// ========================================================
+function startPaymentCheckout(payload) {
+  try {
+    localStorage.setItem('fairorbit_pending_checkout', JSON.stringify(payload));
+  } catch (err) {
+    console.warn('Could not persist pending checkout:', err);
+  }
+  window.location.href = 'payment.html';
+}
+
+export function resumeCompletedPaymentIfAny() {
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('paymentSuccess') !== 'true') return;
+
+  let completed = null;
+  try {
+    const raw = localStorage.getItem('fairorbit_completed_checkout');
+    if (raw) {
+      completed = JSON.parse(raw);
+      localStorage.removeItem('fairorbit_completed_checkout');
+    }
+  } catch { }
+
+  window.history.replaceState({}, document.title, window.location.pathname);
+  if (!completed || !completed.booking) return;
+
+  const { type, booking } = completed;
+
+  if (type === 'flight') {
+    AppState.setState({
+      selectedFlightForBooking: booking.flight,
+      selectedProviderForBooking: booking.provider,
+      activeBookingStep: 'confirmed',
+      latestBookingConfirmed: booking
+    });
+    const modal = document.getElementById('booking-modal');
+    if (modal) {
+      modal.classList.add('active');
+      document.body.style.overflow = 'hidden';
+      renderBookingModalStep();
+    }
+  } else if (type === 'hotel') {
+    document.querySelector('.sk-nav-tab[data-tab="hotels"]')?.click();
+    AppState.setState({
+      selectedHotelForBooking: booking.hotel,
+      selectedRoomForBooking: booking.room,
+      hotelBookingStep: 'confirmed',
+      latestHotelBooking: booking
+    });
+    const modal = document.getElementById('hotel-booking-modal');
+    if (modal) {
+      modal.classList.add('active');
+      document.body.style.overflow = 'hidden';
+      renderHotelModalStep();
+    }
+  } else if (type === 'car') {
+    document.querySelector('.sk-nav-tab[data-tab="cars"]')?.click();
+    AppState.setState({
+      selectedCarForBooking: booking.car,
+      selectedCarProtection: booking.protection || 'basic',
+      carBookingStep: 'confirmed',
+      latestCarBooking: booking
+    });
+    const modal = document.getElementById('car-booking-modal');
+    if (modal) {
+      modal.classList.add('active');
+      document.body.style.overflow = 'hidden';
+      renderCarModalStep();
+    }
+  }
 }

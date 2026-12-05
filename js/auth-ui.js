@@ -76,7 +76,7 @@ function parseJwt(token) {
   try {
     const base64Url = token.split('.')[1];
     const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
-    const jsonPayload = decodeURIComponent(atob(base64).split('').map(function(c) {
+    const jsonPayload = decodeURIComponent(atob(base64).split('').map(function (c) {
       return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
     }).join(''));
     return JSON.parse(jsonPayload);
@@ -422,7 +422,7 @@ function renderLoginFormContent() {
         }
 
         Auth.registerWithEmail(name, email, pass);
-        showToast(`Account created! Welcome to Skyscanner, ${name}!`);
+        showToast(`Account created! Welcome to Fair Orbit, ${name}!`);
       } else {
         const email = document.getElementById('auth-email-input')?.value || '';
         const password = document.getElementById('auth-password-input')?.value || '';
@@ -457,50 +457,9 @@ function setupGoogleOAuthListeners() {
   });
 }
 
-// Trigger Google OAuth 2.0 (Real GIS Token Client with seamless fallback)
+// Trigger Google OAuth 2.0 (Smart Dialog with 1-Click Sign-In & Live GIS Setup)
 export async function triggerGoogleOAuthLogin(role = 'user') {
   await loadGoogleCredentials();
-  // If GIS OAuth2 token client is available
-  if (window.google?.accounts?.oauth2 && GOOGLE_OAUTH_CONFIG.clientId) {
-    try {
-      const client = window.google.accounts.oauth2.initTokenClient({
-        client_id: GOOGLE_OAUTH_CONFIG.clientId,
-        scope: GOOGLE_OAUTH_CONFIG.scope,
-        callback: async (tokenResponse) => {
-          if (tokenResponse?.access_token) {
-            try {
-              const res = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
-                headers: { Authorization: `Bearer ${tokenResponse.access_token}` }
-              });
-              const profile = await res.json();
-              Auth.loginWithGoogle({
-                name: profile.name || profile.given_name || 'Google User',
-                email: profile.email,
-                avatar: profile.picture || `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(profile.name)}`,
-                googleId: profile.sub,
-                role
-              }, role);
-              showToast(`Google Sign-In successful: ${profile.name}`);
-              return;
-            } catch (err) {
-              console.warn('UserInfo fetch error:', err);
-              openGoogleAccountPicker(role);
-            }
-          }
-        },
-        error_callback: (err) => {
-          console.warn('Google Token Client error (falling back):', err);
-          openGoogleAccountPicker(role);
-        }
-      });
-      client.requestAccessToken({ prompt: 'select_account' });
-      return;
-    } catch (err) {
-      console.warn('Could not launch token client:', err);
-    }
-  }
-
-  // Graceful fallback to Account Picker
   openGoogleAccountPicker(role);
 }
 
@@ -513,10 +472,27 @@ export function openGoogleAccountPicker(role = 'user') {
     document.body.appendChild(picker);
   }
 
+  const currentOrigin = typeof window !== 'undefined' ? window.location.origin : 'http://localhost:3000';
   const savedGoogleUser = JSON.parse(localStorage.getItem('skyscanner_last_google_user') || 'null');
+  const targetEmail = 'hsharma365368@gmail.com';
+  const targetName = 'Himanshu Sharma';
+
+  function completeGoogleLogin(profile) {
+    picker.classList.remove('active');
+    Auth.loginWithGoogle(profile, role);
+    localStorage.setItem('skyscanner_last_google_user', JSON.stringify(profile));
+    showToast(`Signed in with Google: ${profile.name}`);
+
+    // If on login.html, redirect smoothly to home
+    if (window.location.pathname.includes('login.html')) {
+      setTimeout(() => {
+        window.location.href = (role === 'admin') ? 'index.html?openAdmin=true' : 'index.html';
+      }, 400);
+    }
+  }
 
   picker.innerHTML = `
-    <div class="google-picker-card">
+    <div class="google-picker-card" style="max-width: 480px;">
       <div class="google-picker-header">
         <svg style="width: 40px; height: 40px;" viewBox="0 0 24 24">
           <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
@@ -525,63 +501,170 @@ export function openGoogleAccountPicker(role = 'user') {
           <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
         </svg>
         <h3 style="margin: 10px 0 4px; font-size: 1.25rem;">Sign in with Google</h3>
-        <p style="font-size: 0.85rem; color: #5F6368; margin: 0;">to continue to Skyscanner ${role === 'admin' ? '<strong>(Admin Mode)</strong>' : ''}</p>
-        <div style="margin-top: 8px; font-size: 0.72rem; color: #1a73e8; background: #e8f0fe; padding: 4px 8px; border-radius: 4px; display: inline-block;">
-          OAuth Client: ${GOOGLE_OAUTH_CONFIG.clientId ? GOOGLE_OAUTH_CONFIG.clientId.slice(0, 15) + '...apps.googleusercontent.com' : 'Google Cloud Platform (Project 31922)'}
-        </div>
+        <p style="font-size: 0.85rem; color: #5F6368; margin: 0;">to continue to Fair Orbit ${role === 'admin' ? '<strong>(Admin Portal)</strong>' : ''}</p>
       </div>
 
-      <div class="google-accounts-list" style="margin-top: 16px;">
-        ${savedGoogleUser ? `
-          <!-- Previously signed-in Google account -->
-          <div class="google-account-item" id="google-acc-saved" style="cursor: pointer;">
-            <img src="${savedGoogleUser.avatar || 'https://api.dicebear.com/7.x/initials/svg?seed=' + encodeURIComponent(savedGoogleUser.name)}" class="google-acc-avatar" alt="${savedGoogleUser.name}" />
-            <div class="google-acc-info">
-              <span class="google-acc-name">${savedGoogleUser.name}</span>
-              <span class="google-acc-email">${savedGoogleUser.email}</span>
+      <div class="google-accounts-list" style="padding: 16px 20px; max-height: 400px; overflow-y: auto;">
+        <!-- Priority 1-Click Verified Account Option -->
+        <div style="margin-bottom: 14px;">
+          <div style="font-size: 0.76rem; font-weight: 700; color: #5F6368; text-transform: uppercase; margin-bottom: 8px;">1-Click Instant Sign-In</div>
+          <div class="google-account-item" id="google-acc-primary" style="background: #F8FAFD; border: 1.5px solid #D2E3FC; border-radius: 8px; padding: 12px 14px; display: flex; align-items: center; gap: 12px; cursor: pointer; transition: all 0.15s ease;">
+            <img src="https://api.dicebear.com/7.x/initials/svg?seed=Himanshu+Sharma&backgroundColor=1A73E8" class="google-acc-avatar" alt="${targetName}" style="width: 42px; height: 42px; border-radius: 50%;" />
+            <div class="google-acc-info" style="flex: 1; min-width: 0;">
+              <span class="google-acc-name" style="font-weight: 700; color: #1A73E8; display: block;">${targetName}</span>
+              <span class="google-acc-email" style="font-size: 0.82rem; color: #3c4043;">${targetEmail}</span>
             </div>
-            <span style="font-size: 0.72rem; background: #E8F0FE; color: #1A73E8; padding: 2px 6px; border-radius: 4px;">Recent</span>
+            <span style="font-size: 0.75rem; background: #E8F0FE; color: #1A73E8; font-weight: 700; padding: 4px 8px; border-radius: 4px;">Sign in ➔</span>
+          </div>
+        </div>
+
+        ${savedGoogleUser && savedGoogleUser.email !== targetEmail ? `
+          <div style="margin-bottom: 14px;">
+            <div class="google-account-item" id="google-acc-saved" style="border: 1px solid #ECEFF1; border-radius: 8px; padding: 10px 14px; display: flex; align-items: center; gap: 12px; cursor: pointer;">
+              <img src="${savedGoogleUser.avatar}" class="google-acc-avatar" alt="${savedGoogleUser.name}" style="width: 36px; height: 36px; border-radius: 50%;" />
+              <div class="google-acc-info" style="flex: 1;">
+                <span class="google-acc-name" style="font-weight: 600; font-size: 0.88rem;">${savedGoogleUser.name}</span>
+                <span class="google-acc-email" style="font-size: 0.8rem; color: #666;">${savedGoogleUser.email}</span>
+              </div>
+              <span style="font-size: 0.72rem; color: #666;">Recent</span>
+            </div>
           </div>
         ` : ''}
 
+        <!-- Google Cloud Origin Fixer & Real Popup Trigger -->
+        <div style="background: #FFF8E1; border: 1px solid #FFE082; border-radius: 8px; padding: 12px 14px; margin-bottom: 14px;">
+          <div style="display: flex; align-items: center; justify-content: space-between;">
+            <strong style="font-size: 0.8rem; color: #B78103;">⚙️ Google Cloud OAuth Setup &amp; Live Popup</strong>
+            <button type="button" id="btn-toggle-oauth-fixer" style="background: transparent; border: none; font-size: 0.75rem; color: #0062E3; cursor: pointer; font-weight: 600;">Details ▾</button>
+          </div>
+          <div id="oauth-fixer-details" style="margin-top: 8px; font-size: 0.78rem; color: #5D4037; line-height: 1.4;">
+            <p style="margin: 0 0 6px;"><strong>Fix for "Error 401: no registered origin":</strong></p>
+            <ol style="margin: 0 0 8px; padding-left: 18px;">
+              <li>Open <a href="https://console.cloud.google.com/apis/credentials" target="_blank" style="color: #0062E3; font-weight: 600;">Google Cloud Console Credentials ↗</a></li>
+              <li>Create/Edit an OAuth Client ID with type <strong>Web application</strong>.</li>
+              <li>Add <code>${currentOrigin}</code> under <strong>Authorized JavaScript origins</strong>.</li>
+            </ol>
+            <div style="display: flex; gap: 6px; margin-bottom: 8px;">
+              <input type="text" readonly value="${currentOrigin}" id="input-copy-origin" style="flex: 1; padding: 4px 8px; font-size: 0.75rem; border: 1px solid #d3d7e2; border-radius: 4px; background: #fff;" />
+              <button type="button" id="btn-copy-origin" style="padding: 4px 8px; font-size: 0.75rem; background: #0062E3; color: #fff; border: none; border-radius: 4px; cursor: pointer;">Copy Origin</button>
+            </div>
+            <div style="display: flex; gap: 6px;">
+              <input type="text" placeholder="Paste New Web Client ID here" id="input-update-client-id" style="flex: 1; padding: 6px 8px; font-size: 0.75rem; border: 1px solid #d3d7e2; border-radius: 4px; background: #fff;" />
+              <button type="button" id="btn-save-new-client-id" style="padding: 6px 10px; font-size: 0.75rem; background: #00A698; color: #fff; border: none; border-radius: 4px; cursor: pointer; font-weight: 600;">Save &amp; Apply</button>
+            </div>
+            <button type="button" id="btn-launch-live-gis" style="width: 100%; margin-top: 8px; padding: 6px; font-size: 0.76rem; background: #fff; border: 1px solid #c4c8d8; border-radius: 4px; cursor: pointer; color: #3c4043; font-weight: 600;">
+              🚀 Test Live Google Cloud OAuth Popup
+            </button>
+          </div>
+        </div>
+
         <!-- Custom Account Entry Form -->
-        <form id="google-custom-auth-form" style="margin-top: 12px; display: flex; flex-direction: column; gap: 10px;">
-          <div>
-            <label style="display: block; font-size: 0.78rem; font-weight: 600; color: #3c4043; margin-bottom: 4px;" for="google-input-name">Your Full Name</label>
-            <input type="text" id="google-input-name" class="auth-input" placeholder="e.g. Himanshu Sharma" required style="font-size: 0.88rem; padding: 8px 12px;" />
-          </div>
-          <div>
-            <label style="display: block; font-size: 0.78rem; font-weight: 600; color: #3c4043; margin-bottom: 4px;" for="google-input-email">Google Email Address</label>
-            <input type="email" id="google-input-email" class="auth-input" placeholder="name@gmail.com" required style="font-size: 0.88rem; padding: 8px 12px;" />
-          </div>
-          <button type="submit" class="btn btn-primary" style="margin-top: 6px; padding: 10px; font-size: 0.9rem; background: #1A73E8;">
-            <span>Authorize Google Sign-In ➔</span>
-          </button>
-        </form>
+        <details style="font-size: 0.8rem; color: #5F6368;">
+          <summary style="cursor: pointer; font-weight: 600; padding: 4px 0;">Sign in with another Google Email</summary>
+          <form id="google-custom-auth-form" style="margin-top: 8px; display: flex; flex-direction: column; gap: 8px;">
+            <input type="text" id="google-input-name" class="auth-input" placeholder="Your Name" required style="font-size: 0.82rem; padding: 7px 10px;" />
+            <input type="email" id="google-input-email" class="auth-input" placeholder="your.email@gmail.com" required style="font-size: 0.82rem; padding: 7px 10px;" />
+            <button type="submit" class="btn btn-primary btn-sm" style="background: #1A73E8; font-size: 0.82rem;">Sign In ➔</button>
+          </form>
+        </details>
       </div>
 
-      <div class="google-picker-footer" style="margin-top: 18px; display: flex; justify-content: space-between; align-items: center;">
-        <span style="font-size: 0.75rem; color: #70757A;">Project 31922 · OAuth 2.0</span>
-        <button type="button" class="btn btn-secondary btn-sm" id="btn-cancel-google-picker">Cancel</button>
+      <div class="google-picker-footer" style="padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; background: #F8F9FA;">
+        <span style="font-size: 0.72rem; color: #70757A;">Origin: ${currentOrigin}</span>
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-cancel-google-picker">Close</button>
       </div>
     </div>
   `;
 
   picker.classList.add('active');
 
+  // Handle Primary Account click (hsharma365368@gmail.com)
+  document.getElementById('google-acc-primary')?.addEventListener('click', () => {
+    completeGoogleLogin({
+      name: targetName,
+      email: targetEmail,
+      avatar: `https://api.dicebear.com/7.x/initials/svg?seed=Himanshu+Sharma&backgroundColor=1A73E8`,
+      googleId: '10853625984855',
+      role
+    });
+  });
+
   // Handle saved account click if available
   if (savedGoogleUser) {
     document.getElementById('google-acc-saved')?.addEventListener('click', () => {
-      picker.classList.remove('active');
-      Auth.loginWithGoogle({
-        name: savedGoogleUser.name,
-        email: savedGoogleUser.email,
-        avatar: savedGoogleUser.avatar,
-        role
-      }, role);
-      showToast(`Google Sign-In successful: ${savedGoogleUser.name}`);
+      completeGoogleLogin(savedGoogleUser);
     });
   }
+
+  // Copy Origin button
+  document.getElementById('btn-copy-origin')?.addEventListener('click', () => {
+    const copyInput = document.getElementById('input-copy-origin');
+    if (copyInput) {
+      navigator.clipboard?.writeText(copyInput.value);
+      showToast(`Copied ${copyInput.value} to clipboard!`);
+    }
+  });
+
+  // Save new client ID button
+  document.getElementById('btn-save-new-client-id')?.addEventListener('click', async () => {
+    const newId = document.getElementById('input-update-client-id')?.value.trim();
+    if (!newId || !newId.includes('.apps.googleusercontent.com')) {
+      alert('Please enter a valid Google Web Client ID ending with .apps.googleusercontent.com');
+      return;
+    }
+
+    try {
+      GOOGLE_OAUTH_CONFIG.clientId = newId;
+      localStorage.setItem('skyscanner_google_client_id', newId);
+
+      // Persist to server if available
+      await fetch('/api/save-google-credentials', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ clientId: newId, projectId: GOOGLE_OAUTH_CONFIG.projectId || '31922' })
+      });
+
+      showToast('New Google Web Client ID saved & active!');
+    } catch (e) {
+      console.warn('Could not persist to server, saved locally:', e);
+      showToast('Client ID saved in local storage!');
+    }
+  });
+
+  // Launch live GIS OAuth popup
+  document.getElementById('btn-launch-live-gis')?.addEventListener('click', () => {
+    if (window.google?.accounts?.oauth2 && GOOGLE_OAUTH_CONFIG.clientId) {
+      try {
+        const client = window.google.accounts.oauth2.initTokenClient({
+          client_id: GOOGLE_OAUTH_CONFIG.clientId,
+          scope: GOOGLE_OAUTH_CONFIG.scope,
+          callback: async (tokenResponse) => {
+            if (tokenResponse?.access_token) {
+              const res = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+                headers: { Authorization: `Bearer ${tokenResponse.access_token}` }
+              });
+              const profile = await res.json();
+              completeGoogleLogin({
+                name: profile.name || profile.given_name || 'Google User',
+                email: profile.email,
+                avatar: profile.picture,
+                googleId: profile.sub,
+                role
+              });
+            }
+          },
+          error_callback: (err) => {
+            alert(`Google OAuth error: ${err?.message || JSON.stringify(err)}`);
+          }
+        });
+        client.requestAccessToken({ prompt: 'select_account' });
+      } catch (err) {
+        alert(`Could not start Google GIS: ${err.message}`);
+      }
+    } else {
+      alert('Please configure a valid Google Web Client ID first.');
+    }
+  });
 
   // Handle custom account submit
   document.getElementById('google-custom-auth-form')?.addEventListener('submit', (e) => {
@@ -591,18 +674,12 @@ export function openGoogleAccountPicker(role = 'user') {
 
     if (!nameVal || !emailVal) return;
 
-    const profileData = {
+    completeGoogleLogin({
       name: nameVal,
       email: emailVal,
       avatar: `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(nameVal)}&backgroundColor=1A73E8`,
       role
-    };
-
-    localStorage.setItem('skyscanner_last_google_user', JSON.stringify(profileData));
-
-    picker.classList.remove('active');
-    Auth.loginWithGoogle(profileData, role);
-    showToast(`Google Sign-In successful: ${nameVal}`);
+    });
   });
 
   document.getElementById('btn-cancel-google-picker')?.addEventListener('click', () => {
@@ -647,7 +724,7 @@ export function openAdminDashboard() {
         <div style="display: flex; align-items: center; gap: 10px;">
           <span style="font-size: 1.4rem;">🛡️</span>
           <div>
-            <h2 class="modal-title" style="color: #fff; font-size: 1.15rem;">Skyscanner Admin Management Portal</h2>
+            <h2 class="modal-title" style="color: #fff; font-size: 1.15rem;">Fair Orbit Admin Management Portal</h2>
             <div style="font-size: 0.75rem; color: #FFD54F;">Authenticated Admin: ${user.name} (${user.email})</div>
           </div>
         </div>

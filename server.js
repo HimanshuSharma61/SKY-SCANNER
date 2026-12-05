@@ -48,6 +48,29 @@ const server = http.createServer((req, res) => {
     return;
   }
 
+  // Save Google Credentials Route
+  if (req.method === 'POST' && req.url === '/api/save-google-credentials') {
+    let body = '';
+    req.on('data', chunk => { body += chunk; });
+    req.on('end', () => {
+      try {
+        const parsed = JSON.parse(body);
+        const credPath = path.join(__dirname, 'google-credentials.json');
+        fs.writeFileSync(credPath, JSON.stringify(parsed, null, 2), 'utf-8');
+        res.writeHead(200, {
+          'Content-Type': 'application/json; charset=utf-8',
+          'Access-Control-Allow-Origin': '*'
+        });
+        res.end(JSON.stringify({ success: true, message: 'Google credentials saved' }));
+      } catch (err) {
+        console.error('Error saving credentials:', err);
+        res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
+        res.end(JSON.stringify({ success: false, error: err.message }));
+      }
+    });
+    return;
+  }
+
   let safeUrl = decodeURI(req.url.split('?')[0]);
   let filePath = path.join(__dirname, safeUrl);
 
@@ -59,7 +82,7 @@ const server = http.createServer((req, res) => {
     if (err) {
       if (err.code === 'ENOENT') {
         res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' });
-        res.end('<h1>404 Not Found</h1><p><a href="/">Return to Skyscanner</a></p>');
+        res.end('<h1>404 Not Found</h1><p><a href="/">Return to Fair Orbit</a></p>');
       } else {
         res.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' });
         res.end(`Server Error: ${err.code}`);
@@ -78,5 +101,5 @@ const server = http.createServer((req, res) => {
 });
 
 server.listen(PORT, () => {
-  console.log(`Skyscanner local server is running at http://localhost:${PORT}`);
+  console.log(`Fair Orbit local server is running at http://localhost:${PORT}`);
 });

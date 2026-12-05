@@ -239,7 +239,7 @@ class AuthService {
     };
     try {
       localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(this.currentUser));
-    } catch {}
+    } catch { }
 
     this.logAudit('USER_LOGIN', {
       email: this.currentUser.email,
@@ -256,7 +256,7 @@ class AuthService {
     this.currentUser = null;
     try {
       localStorage.removeItem(AUTH_STORAGE_KEY);
-    } catch {}
+    } catch { }
 
     if (prev) {
       this.logAudit('USER_LOGOUT', { email: prev.email, role: prev.role });
